@@ -80,8 +80,6 @@ export const test = baseTest.extend<TestFixtures & TestOptions, WorkerFixtures>(
     await use(async options => {
       const cwd = testInfo.outputPath();
       const args: string[] = mcpArgs ?? [];
-      if (process.env.CI && process.platform === 'linux')
-        args.push('--no-sandbox');
       if (mcpHeadless)
         args.push('--headless');
       if (mcpBrowser)
@@ -258,7 +256,7 @@ function parseResponse(response: any, cwd: string) {
   const code = sections.get('Ran Playwright code');
   const tabs = sections.get('Open tabs');
   const pageState = sections.get('Page state');
-  const snapshotSection = sections.get('Snapshot');
+  const [, snapshotSection] = [...sections].find(([title]) => /^Snapshot( r\d+)?$/.test(title)) ?? [];
   const consoleMessages = sections.get('New console messages');
   const modalState = sections.get('Modal state');
   const downloads = sections.get('Downloads');
